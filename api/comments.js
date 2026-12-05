@@ -21,7 +21,10 @@ module.exports = async (req, res) => {
   try {
     if (req.method === 'GET') {
       const sql = await database();
-      const rows = await sql`SELECT id, name, message, attendance, created_at AS "createdAt" FROM mei_najih_guestbook ORDER BY created_at DESC, id DESC LIMIT 100`;
+      // Hide this one entry from the public guestbook; retain the original database row.
+      const rows = await sql`SELECT id, name, message, attendance, created_at AS "createdAt" FROM mei_najih_guestbook
+        WHERE id <> '7926688e-971d-4e39-9f29-ed42dacfd39f'::uuid
+        ORDER BY created_at DESC, id DESC LIMIT 100`;
       return res.status(200).json({comments:rows});
     }
     if (req.headers.origin && new URL(req.headers.origin).host !== req.headers.host) return res.status(403).json({error:'Asal permintaan tidak sesuai.'});
